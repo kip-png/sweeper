@@ -1,0 +1,19 @@
+# Copy to sweep.toml (gitignored).
+# Prefer the env var SWEEP_DISCORD_WEBHOOK over the key below. Never commit a real webhook URL.
+[alerts]
+# discord_webhook = "https://discord.com/api/webhooks/..."
+
+[[stores]]
+name = "filson"
+base_url = "https://www.filson.com"
+
+# title_regex matches the PRODUCT title. (?i) = case-insensitive.
+# max_price_cents is optional; 25000 = $250.00. Over-cap items are still tracked, just not alerted.
+[[watches]]
+store = "filson"
+title_regex = "(?i)tin cloth"
+max_price_cents = 40000
+
+[[watches]]
+store = "filson"
+title_regex = "(?i)duffle"

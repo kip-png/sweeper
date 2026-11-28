@@ -1,0 +1,8 @@
+/target
+sweep.toml
+sweep-state.json
+sweep-state.json.tmp
+sweep.log
+.env
+sweep-alerts.jsonl
+sweep.toml.tmp

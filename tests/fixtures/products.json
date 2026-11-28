@@ -1,0 +1,25 @@
+{
+  "products": [
+    {
+      "id": 1, "title": "Flipper Zero", "handle": "flipper-zero", "vendor": "Flipper",
+      "images": [ { "src": "https://cdn.shopify.com/s/files/flipper.jpg" } ],
+      "variants": [
+        { "id": 11, "title": "Default", "price": "169.00", "available": true, "sku": "FZ-1", "featured_image": null },
+        { "id": 12, "title": "Bundle", "price": "249.50", "available": false, "sku": null,
+          "featured_image": { "src": "//cdn.shopify.com/s/files/bundle.jpg" } }
+      ]
+    },
+    {
+      "id": 2, "title": "Tin Cloth Jacket", "handle": "tin-cloth-jacket", "images": null,
+      "variants": [ { "id": 21, "title": "L", "price": "325.00", "available": true } ]
+    },
+    {
+      "id": 3, "title": "Flipper Mystery Box", "handle": "mystery", "images": "garbage",
+      "variants": [
+        { "id": 31, "title": "Missing", "price": "10.00" },
+        { "id": 32, "title": "Null", "price": 12.5, "available": null },
+        { "id": 33, "title": "Numeric", "price": 12.5, "available": true }
+      ]
+    }
+  ]
+}

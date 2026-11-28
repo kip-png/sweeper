@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>sweeper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13.5' fill='%230b1012' stroke='%23f4a940' stroke-width='2'/%3E%3Cpath d='M16 16V3.5A12.5 12.5 0 0 1 27 10Z' fill='%23f4a940' opacity='.55'/%3E%3Ccircle cx='21.5' cy='11.5' r='2.2' fill='%23f4a940'/%3E%3C/svg%3E">
+  <link rel="preload" href="/fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="offline" id="offline" role="status" hidden>Lost contact with the sweeper server. Retrying.</div>
+
+  <div class="app">
+    <header class="topbar r1">
+      <a class="brand" href="/" aria-label="sweeper">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-beam"></span></span>
+        <span class="brand-word">sweeper</span>
+      </a>
+      <div class="status" aria-live="polite">
+        <span class="chip-s" id="chip-last">Not swept yet</span>
+        <span class="chip-s is-warn" id="chip-warn" hidden></span>
+        <span class="chip-s" id="chip-next" hidden></span>
+        <span class="chip-s" id="chip-discord"></span>
+      </div>
+      <button class="btn btn-primary" id="sweep-btn" type="button" aria-keyshortcuts="S">
+        <span class="slot" data-icon="refresh"></span><span class="btn-label">Sweep now</span><kbd>S</kbd>
+      </button>
+    </header>
+
+    <main class="deck">
+      <section class="hero panel r2" aria-label="Overview">
+        <div class="scope" id="scope-wrap">
+          <canvas id="scope" role="img" aria-label="Radar of tracked products. Closer to the center means cheaper against your price cap."></canvas>
+          <div class="scope-tip" id="scope-tip" hidden></div>
+          <ul class="legend" aria-label="Radar legend">
+            <li><i class="k k-deal"></i>Deal</li>
+            <li><i class="k k-stock"></i>Over cap</li>
+            <li><i class="k k-out"></i>Sold out</li>
+          </ul>
+        </div>
+
+        <div class="hero-side">
+          <dl class="stats" id="stats">
+            <div class="stat stat-hot"><dt>Deals live</dt><dd data-k="deal_products">0</dd><span class="sub" data-sub="deals"></span></div>
+            <div class="stat"><dt>In stock</dt><dd data-k="stock_products">0</dd><span class="sub" data-sub="in_stock"></span></div>
+            <div class="stat"><dt>Tracked</dt><dd data-k="products">0</dd><span class="sub" data-sub="tracked"></span></div>
+            <div class="stat"><dt>Drops this week</dt><dd data-k="drops_7d">0</dd><span class="sub" data-sub="drops"></span></div>
+          </dl>
+
+          <div class="watches">
+            <div class="head">
+              <h2>Watches</h2>
+              <span class="muted" id="watch-hint" hidden>Click a watch to filter</span>
+            </div>
+            <ul class="watch-list" id="watch-list"></ul>
+
+            <form class="watch-form" id="watch-form" autocomplete="off" novalidate>
+              <div class="field">
+                <label for="wf-store">Store</label>
+                <select id="wf-store" name="store"></select>
+              </div>
+              <div class="field grow">
+                <label for="wf-query">Keyword</label>
+                <input id="wf-query" name="query" placeholder="tin cloth" maxlength="120" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="wf-max">Max price</label>
+                <div class="money"><span aria-hidden="true">$</span><input id="wf-max" name="max_price" inputmode="decimal" placeholder="250"></div>
+              </div>
+              <label class="check" title="Treat the keyword as a regular expression">
+                <input type="checkbox" id="wf-regex" name="regex"><span>Regex</span>
+              </label>
+              <button class="btn btn-ghost" type="submit" id="wf-submit">
+                <span class="slot" data-icon="plus"></span><span class="btn-label">Add watch</span>
+              </button>
+              <p class="form-error" id="wf-error" role="alert" hidden></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="board r3" aria-label="Products">
+        <div class="toolbar">
+          <label class="search">
+            <span class="slot" data-icon="search"></span>
+            <input id="q" type="search" placeholder="Filter products" aria-label="Filter products" spellcheck="false">
+            <kbd>/</kbd>
+          </label>
+          <div class="chips" id="store-chips" role="group" aria-label="Stores"></div>
+          <div class="toggles" role="group" aria-label="Show">
+            <button class="toggle" type="button" data-filter="deals" aria-pressed="false">Deals only</button>
+            <button class="toggle" type="button" data-filter="instock" aria-pressed="false">In stock</button>
+          </div>
+          <label class="sort">
+            <span class="sr">Sort</span>
+            <select id="sort" aria-label="Sort products">
+              <option value="best">Best deals</option>
+              <option value="price">Lowest price</option>
+              <option value="recent">Recently changed</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+          <span class="count" id="count"></span>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="empty" hidden></div>
+      </section>
+
+      <aside class="rail r4">
+        <section class="tape" aria-label="Alert tape">
+          <header class="tape-head">
+            <h2>Alert tape</h2>
+            <span id="tape-count"></span>
+          </header>
+          <ol class="tape-list" id="tape"></ol>
+        </section>
+
+        <section class="stores panel" aria-label="Stores">
+          <div class="head"><h2>Stores</h2></div>
+          <ul class="store-list" id="store-list"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+</body>
+</html>
